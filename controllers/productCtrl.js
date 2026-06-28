@@ -28,7 +28,7 @@ const updateProduct = asyncHandler(async (req, res) => {
       req.body,
       {
         new: true,
-      }
+      }, 
     );
     console.log("product", updateProduct);
     res.json(updateProduct);
@@ -78,11 +78,22 @@ const getAllProduct = asyncHandler(async (req, res) => {
     //filteringg
     const queryObj = { ...req.query };
     const excludeField = ["page", "sort", "limit", "fields"];
-    excludeField.forEach(el => delete queryObj[el]);
+    excludeField.forEach((el) => delete queryObj[el]);
+
+    // Case-insensitive search for name
+    ["title","brand", "category"].forEach((field) => {
+      if (queryObj[field]) {
+        queryObj[field] = {
+          $regex: queryObj[field],
+          $options: "i",
+        };
+      }
+    });
+
 
     // console.log(queryObj, req.query);
     let queryStr = JSON.stringify(queryObj);
-    queryStr = queryStr.replace(/\b(gte|gt|lte|lt)\b/g, match => `$${match}`);
+    queryStr = queryStr.replace(/\b(gte|gt|lte|lt)\b/g, (match) => `$${match}`);
     // console.log(JSON.parse(queryStr))
     let query = Product.find(JSON.parse(queryStr));
 
@@ -94,12 +105,13 @@ const getAllProduct = asyncHandler(async (req, res) => {
       query = query.sort("-createdAt");
     }
 
-    //limiting the fields
+
+    //limiting the fields. // like see only those seleceted fields 
     if (req.query.fields) {
       const fields = req.query.fields.split(",").join(" ");
       query = query.select(fields);
     } else {
-      query = query.select("-__v");
+      query = query.select("-__v");  //it is mongoDB internal operataion field
     }
 
     //pagination
@@ -107,10 +119,10 @@ const getAllProduct = asyncHandler(async (req, res) => {
     const limit = req.query.limit;
     const skip = (page - 1) * limit;
     query = query.skip(skip).limit(limit);
-    if(req.query.page)
-    {
-      const productCnt = await Product.countDocuments();
-      if(skip>=productCnt) throw new Error('This page does not exist')
+    if (req.query.page) {
+      const productCount = await Product.countDocuments();
+      if (skip >= productCount) return res.json({data:[], message:"This page does not exist"});
+      // if (skip >= productCount) throw new Error("This page does not exist");
     }
 
     const product = await query;

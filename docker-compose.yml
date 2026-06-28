@@ -1,0 +1,12 @@
+services: 
+  app: 
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+# container name if you want to specify one
+    # container_name: app
+    
+    restart: unless-stopped
+    ports:
+      - "8080:8080"

@@ -8,13 +8,13 @@ var userSchema = new mongoose.Schema(
     firstname: {
       type: String,
       required: true,
-      unique: true,
+      // unique: true,
       index: true,
     },
     lastname: {
       type: String,
       required: true,
-      unique: true,
+      // unique: true,
       index: true,
     },
     email: {
@@ -78,7 +78,7 @@ userSchema.methods.isPasswordMatched = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-userSchema.methods.generatePasswordReset = async function () {
+userSchema.methods.generatePasswordResetToken = async function () {
   const resetToken = crypto.randomBytes(32).toString("hex");
   this.passwordResetToken = crypto
     .createHash("sha256")

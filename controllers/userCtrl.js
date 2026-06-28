@@ -215,7 +215,7 @@ const updatePassword = asyncHandler(async (req, res) => {
 
   if (password) {
     user.password = password;
-    user.generatePasswordReset();
+    user.generatePasswordResetToken();
     const updatedPassword = await user.save();
     res.json(updatedPassword);
   } else {
@@ -230,7 +230,7 @@ const forgotPasswordToken = asyncHandler(async (req, res) => {
   if (!user) throw new Error("User not found with this email");
 
   try {
-    const token = await user.generatePasswordReset();
+    const token = await user.generatePasswordResetToken();
     const upadte = await user.save();
     const resetURL = `Hi, Please follow this link to Reset Your Password, This link is valid till 10 minutes from now. <a href='http://localhost:5000/api/user/reset-password/${token}'>Click Here.</a>`;
     const data = {
@@ -248,6 +248,8 @@ const forgotPasswordToken = asyncHandler(async (req, res) => {
 
 //reset password
 const resetPassword = asyncHandler(async (req, res) => {
+  // console.log('req.body: ', req.body);
+  // console.log('req.params: ', req.params);
   const { password } = req.body;
   const { token } = req.params;
   const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
