@@ -1,17 +1,32 @@
 const express =  require('express');
-const  dbConnect  = require('./config/dbConnect');
-
-const app = express();
-
 const morgan = require('morgan');
 const cors = require('cors');
-const dotenv = require('dotenv').config()
-const PORT = process.env.PORT || 4000;
+const bodyParser = require('body-parser');
+const cookieParser = require('cookie-parser');
+
+//database connection
+const  dbConnect  = require('./config/dbConnect');
+
+//routes
 const authRouter = require('./routes/authRoute');
 const productRoute = require('./routes/productRoute');
-const bodyParser = require('body-parser');
+const blogRoute = require('./routes/blogRoutes');
+const productCategoryRoute = require('./routes/productCategoryRoute');
+const blogCategoryRoute = require('./routes/blogCategoryRoute');
+const brandRoute = require('./routes/brandRoute');
+const couponRoute = require('./routes/couponRoute');
+
+//middlewares
 const { notFound, errorHandler } = require('./middlewares/errorHandler');
-const cookieParser = require('cookie-parser');
+
+
+
+//express app
+const app = express();
+
+const dotenv = require('dotenv').config()
+
+const PORT = process.env.PORT || 4000;
 
 
 dbConnect();
@@ -25,6 +40,11 @@ app.use(cors())
 
 app.use('/api/user', authRouter);
 app.use('/api/product', productRoute);
+app.use('/api/blog', blogRoute);
+app.use('/api/category', productCategoryRoute);
+app.use('/api/blog-category', blogCategoryRoute);
+app.use('/api/brand', brandRoute);
+app.use('/api/coupon', couponRoute);
 
 
 app.use(notFound)

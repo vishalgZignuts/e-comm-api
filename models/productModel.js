@@ -42,23 +42,26 @@ var productSchema = new mongoose.Schema(
       default: 0,
       // select: false, 
     },
-    images: {
-      type: Array,
-    },
+    images: [],
     color: {
       type: String,
       required: true,
       // enum: ["Black", "Brown", "Red"],
     },
-    rating: [
+    ratings: [
       {
         star: Number,
+        comment: String,
         postedby: {
           type: mongoose.Schema.Types.ObjectId,
           ref: "User",
         },
       },
     ],
+    totalRating: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,
